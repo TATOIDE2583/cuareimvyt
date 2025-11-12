@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Video Experience</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const arTarget = document.querySelector('#ar-target');
+            const video = document.querySelector('#ar-video');
+            arTarget.addEventListener('targetFound', () => { video.play().catch(e => console.error("Video play failed", e)); });
+            arTarget.addEventListener('targetLost', () => { video.pause(); });
+        });
+    </script>
+</head>
+<body>
+     <div id="loading-screen" style="
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(180deg, #00a3e0 0%, #007bb5 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+  z-index: 9999;
+  padding: 20px;
+  box-sizing: border-box;
+">
+        <img src="./logo.png" alt="Cuareim Viajes" style="width: 60%; max-width: 250px; margin-bottom: 25px;">
+        <h2 style="margin-bottom: 20px; font-size: 1.4em;">✨ Preparando experiencias...</h2>
+        <div style="font-size: 1em; line-height: 1.7em; max-width: 90%;">
+            📸 <b>Permitir la cámara</b><br>
+            🎯 <b>Ajustar el cartel en pantalla</b><br>
+            ▶️ <b>Presionar 2 veces</b> para iniciar<br>
+            ⏸️ <b>Presionar 1 vez</b> para pausar<br>
+            💬 <b>Presione "Consultar"</b> para hablar con un vendedor<br>
+        </div>
+
+        <button id="startButton" style="
+    margin-top: 35px;
+    background-color: #fcb13d;
+    border: none;
+    color: white;
+    padding: 15px 40px;
+    font-size: 1.1em;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, background-color 0.3s ease;
+  " onmouseover="this.style.backgroundColor='#ffb93d'; this.style.transform='scale(1.05)';"
+            onmouseout="this.style.backgroundColor='#fcb13d'; this.style.transform='scale(1)';">
+            🚀 Iniciar
+        </button>
+    </div>
+
+    <script>
+        // 🕹️ Esperar al botón de inicio
+        document.getElementById('startButton').addEventListener('click', () => {
+            const screen = document.getElementById('loading-screen');
+            screen.style.opacity = '0';
+            screen.style.transition = 'opacity 0.8s ease';
+            setTimeout(() => screen.style.display = 'none', 800);
+        });
+    </script>
+    <a-scene mindar-image="imageTargetSrc: ./necochea.mind;" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" renderer="colorManagement: true;">
+        <a-assets>
+            <video id="ar-video" src="./necochea.mp4" loop muted playsinline crossorigin="anonymous"></video>
+        </a-assets>
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+        <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
+            <a-plane
+                src="#ar-video"
+                position="0 0 0"
+                rotation="0 0 0"
+                height="1"
+                width="0.5623529411764706"
+            ></a-plane>
+        </a-entity>
+    </a-scene>
+</body>
+</html>

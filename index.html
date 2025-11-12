@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>MindAR - Múltiples Videos Táctiles</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+    </style>
+
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+
+    <script>
+        // 🎬 Componente reutilizable para cualquier video
+        AFRAME.registerComponent('video-handler', {
+            schema: {
+                target: { type: 'selector' } // Permite pasar qué video controlar
+            },
+            init: function () {
+                this.video = this.data.target;
+                this.isPlaying = false;
+
+                this.el.addEventListener('click', () => {
+                    if (this.isPlaying) {
+                        this.video.pause();
+                        console.log("⏸️ Pausado:", this.video.id);
+                    } else {
+                        this.video.play();
+                        console.log("▶️ Reproduciendo:", this.video.id);
+                    }
+                    this.isPlaying = !this.isPlaying;
+                });
+            }
+        });
+    </script>
+    <script>
+        AFRAME.registerComponent('whatsapp-button', {
+            schema: {
+                video: { type: 'selector' }, // referencia al <video>
+                telefono: { type: 'string', default: '5492615740353' } // sin "+"
+            },
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    if (!this.data.video) return;
+
+                    // Obtener el nombre del archivo sin la ruta ni la extensión
+                    const src = this.data.video.getAttribute('src') || '';
+                    const nombre = src.split('/').pop().split('.')[0];
+                    const destino = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+
+                    // Crear el mensaje
+                    const mensaje = `Hola, quiero consultar por el viaje a ${destino}`;
+                    const url = `https://wa.me/${this.data.telefono}?text=${encodeURIComponent(mensaje)}`;
+                    window.open(url, '_blank');
+                });
+            }
+        });
+    </script>
+</head>
+
+<body>
+
+    <meta charset="UTF-8">
+
+    <!-- 🌄 Pantalla de carga Cuareim -->
+    <div id="loading-screen" style="
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(180deg, #00a3e0 0%, #007bb5 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+  z-index: 9999;
+  padding: 20px;
+  box-sizing: border-box;
+">
+        <img src="./logo.png" alt="Cuareim Viajes" style="width: 60%; max-width: 250px; margin-bottom: 25px;">
+        <h2 style="margin-bottom: 20px; font-size: 1.4em;">✨ Preparando experiencias...</h2>
+        <div style="font-size: 1em; line-height: 1.7em; max-width: 90%;">
+            📸 <b>Permitir la cámara</b><br>
+            🎯 <b>Ajustar el cartel en pantalla</b><br>
+            ▶️ <b>Presionar 2 veces</b> para iniciar<br>
+            ⏸️ <b>Presionar 1 vez</b> para pausar<br>
+            💬 <b>Presione "Consultar"</b> para hablar con un vendedor<br>
+        </div>
+
+        <button id="startButton" style="
+    margin-top: 35px;
+    background-color: #fcb13d;
+    border: none;
+    color: white;
+    padding: 15px 40px;
+    font-size: 1.1em;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, background-color 0.3s ease;
+  " onmouseover="this.style.backgroundColor='#ffb93d'; this.style.transform='scale(1.05)';"
+            onmouseout="this.style.backgroundColor='#fcb13d'; this.style.transform='scale(1)';">
+            🚀 Iniciar
+        </button>
+    </div>
+
+    <script>
+        // 🕹️ Esperar al botón de inicio
+        document.getElementById('startButton').addEventListener('click', () => {
+            const screen = document.getElementById('loading-screen');
+            screen.style.opacity = '0';
+            screen.style.transition = 'opacity 0.8s ease';
+            setTimeout(() => screen.style.display = 'none', 800);
+        });
+    </script>
+
+    <a-scene mindar-image="imageTargetSrc: ./marker.mind;" embedded color-space="sRGB"
+        renderer="colorManagement: true; physicallyCorrectLights: true" vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false">
+
+        <!-- 🎥 Cargar los tres videos -->
+        <a-assets>
+            <video id="vid1" src="./carlos paz.mp4" preload="auto" loop playsinline></video>
+            <video id="vid3" src="./merlo.mp4" preload="auto" loop playsinline></video>
+            <video id="vid2" src="./mina clavero.mp4" preload="auto" loop playsinline></video>
+        </a-assets>
+
+        <!-- 🎯 Cámara y cursor táctil -->
+        <a-camera position="0 0 0" look-controls="enabled: false" cursor="fuse: false; rayOrigin: mouse;"
+            raycaster="near: 0.1; far: 10000; objects: .clickable">
+        </a-camera>
+
+        <!-- 🧠 Target de imagen -->
+        <a-entity mindar-image-target="targetIndex: 0">
+            <a-plane whatsapp-button="video: #vid2; telefono: 5492615740353"
+                geometry="primitive: plane; width: 0.5; height: 0.15; radius: 5;"
+                material="color: #25D366; opacity: 0.9" position="0 -1.3 0" class="clickable"
+                text="value: Consultar; color: white; align: center; width: 2;">
+            </a-plane>
+
+            <a-plane whatsapp-button="video: #vid1; telefono: 5492615740353"
+                geometry="primitive: plane; width: 0.5; height: 0.15;" material="color: #25D366; opacity: 0.9"
+                position="-0.8 -0.6 0" class="clickable"
+                text="value: Consultar; color: white; align: center; width: 2;">
+            </a-plane>
+
+            <a-plane whatsapp-button="video: #vid3; telefono: 5492615740353"
+                geometry="primitive: plane; width: 0.5; height: 0.15;" material="color: #25D366; opacity: 0.9"
+                position="0.8 -0.6 0" class="clickable" text="value: Consultar; color: white; align: center; width: 2;">
+            </a-plane>
+
+            <!-- 📺 Video 1 -->
+            <a-plane class="clickable" video-handler="target: #vid1" material="src: #vid1"
+                geometry="primitive: plane; width: 0.7; height: 1;" position="-0.8 0 0">
+            </a-plane>
+
+            <!-- 📺 Video 2 -->
+            <a-plane class="clickable" video-handler="target: #vid2" material="src: #vid2"
+                geometry="primitive: plane; width: 0.7; height: 1;" position="0 -0.7 0">
+            </a-plane>
+
+            <!-- 📺 Video 3 -->
+            <a-plane class="clickable" video-handler="target: #vid3" material="src: #vid3"
+                geometry="primitive: plane; width: 0.7; height: 1;" position="0.8 0 0">
+            </a-plane>
+
+        </a-entity>
+    </a-scene>
+    
+</body>
+
+</html>
